@@ -300,7 +300,10 @@ This project was built during the remote [Python internship](https://www.skill-m
 
 Verified Proof of Work: https://www.skill-me-intern.in/portfolio.html?student_id=5175
 
-<img width="687" height="1027" alt="sc3" src="https://github.com/user-attachments/assets/39d94ad1-a14d-4863-810b-29f9c0d526a7" />
-<img width="710" height="1023" alt="sc2" src="https://github.com/user-attachments/assets/911fb504-4e30-42e1-b383-bebdb3a26b64" />
+
 <img width="820" height="1030" alt="sc1" src="https://github.com/user-attachments/assets/fbac7aea-ec42-44df-9f0b-e383edb07b25" />
+
+<img width="710" height="1023" alt="sc2" src="https://github.com/user-attachments/assets/911fb504-4e30-42e1-b383-bebdb3a26b64" />
+
+<img width="687" height="1027" alt="sc3" src="https://github.com/user-attachments/assets/39d94ad1-a14d-4863-810b-29f9c0d526a7" />
 
