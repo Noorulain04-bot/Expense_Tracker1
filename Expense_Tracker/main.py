@@ -1,152 +1,222 @@
-"""Personal Expense Tracker – Python CLI Application."""
 
-import csv
-from pathlib import Path
+"""Personal Expense Tracker - Python CLI Application."""
 
+import math
 
-def load_expenses(path):
-    """Load expenses from a CSV file and convert amounts to floats."""
-    expenses = []
-    required_headers = {"date", "category", "description", "amount"}
-
-    try:
-        with open(path, mode="r", newline="", encoding="utf-8-sig") as csv_file:
-            reader = csv.DictReader(csv_file)
-            if reader.fieldnames is None or set(reader.fieldnames) != required_headers:
-                raise ValueError(
-                    "CSV headers must be: date,category,description,amount"
-                )
-
-            for row_number, row in enumerate(reader, start=2):
-                try:
-                    row["amount"] = float(row["amount"])
-                except (TypeError, ValueError) as error:
-                    raise ValueError(
-                        f"Invalid amount on CSV row {row_number}: {row['amount']!r}"
-                    ) from error
-                expenses.append(row)
-
-    except FileNotFoundError as error:
-        raise FileNotFoundError(f"Expense file not found: {path}") from error
-    except OSError as error:
-        raise OSError(f"Could not read expense file: {error}") from error
-
-    return expenses
-
-
-def total_spent(expenses):
-    """Return the total amount spent."""
-    return sum(expense["amount"] for expense in expenses)
-
-
-def totals_by_category(expenses):
-    """Return spending totals grouped by category."""
-    category_totals = {}
-    for expense in expenses:
-        category = expense["category"]
-        category_totals[category] = (
-            category_totals.get(category, 0.0) + expense["amount"]
-        )
-    return category_totals
-
-
-def biggest_expense(expenses):
-    """Return the highest-value expense, or None when there are no expenses."""
-    if not expenses:
-        return None
-    return max(expenses, key=lambda expense: expense["amount"])
-
-
-def totals_by_month(expenses):
-    """Return spending totals grouped by YYYY-MM."""
-    monthly_totals = {}
-    for expense in expenses:
-        month = expense["date"][:7]
-        monthly_totals[month] = (
-            monthly_totals.get(month, 0.0) + expense["amount"]
-        )
-    return monthly_totals
+from tracker import Expense, ExpenseTracker
+from storage import load_expenses, append_expense, export_report
 
 
 def display_expense_table(expenses):
-    """Display expense records in aligned columns."""
+    """Display expenses in aligned columns."""
+
+    if not expenses:
+        print("No expenses available.")
+        return
+
     print()
-    print(f"{'Date':<12} {'Category':<14} {'Description':<30} {'Amount':>14}")
+    print(
+        f"{'Date':<12} {'Category':<14} "
+        f"{'Description':<30} {'Amount':>14}"
+    )
     print("-" * 74)
+
     for expense in expenses:
         print(
-            f"{expense['date']:<12} "
-            f"{expense['category']:<14} "
-            f"{expense['description']:<30.30} "
-            f"{expense['amount']:>14,.2f}"
+            f"{expense.date:<12} "
+            f"{expense.category:<14} "
+            f"{expense.description:<30.30} "
+            f"{expense.amount:>14,.2f}"
         )
+
     print("-" * 74)
 
 
 def display_menu():
-    """Print the main menu."""
-    print("\n" + "=" * 38)
+    """Display the main menu."""
+
+    print("\n" + "=" * 42)
     print("       PERSONAL EXPENSE TRACKER")
-    print("=" * 38)
-    print("1. Show all")
-    print("2. Totals by category")
-    print("3. Biggest expense")
+    print("=" * 42)
+    print("1. Show All Expenses")
+    print("2. Totals by Category")
+    print("3. Biggest Expense")
     print("4. Quit")
-    print("5. Monthly totals")
-    print("-" * 38)
+    print("5. Monthly Totals")
+    print("6. Add New Expense")
+    print("7. Search Expense")
+    print("8. Export JSON Report")
+    print("-" * 42)
+
+
+def add_new_expense(tracker):
+    """Get expense details and save a new expense."""
+
+    print("\n--- ADD NEW EXPENSE ---")
+
+    date = input("Enter date (YYYY-MM-DD): ").strip()
+    category = input("Enter category: ").strip()
+    description = input("Enter description: ").strip()
+
+    if not date or not category or not description:
+        print("Date, category and description cannot be empty.")
+        return
+
+    try:
+        amount = float(input("Enter amount: ").strip())
+
+        if not math.isfinite(amount) or amount <= 0:
+            print("Amount must be a valid positive number.")
+            return
+
+    except ValueError:
+        print("Invalid amount! Please enter a numeric value.")
+        return
+
+    expense = Expense(date, category, description, amount)
+
+    try:
+        append_expense(expense)
+        tracker.add_expense(expense)
+
+        print("\nExpense added successfully!")
+        print(expense)
+
+    except OSError as error:
+        print(f"Error saving expense: {error}")
+
+
+def search_expenses(tracker):
+    """Search expenses using a description keyword."""
+
+    print("\n--- SEARCH EXPENSES ---")
+
+    keyword = input("Enter keyword: ").strip()
+
+    if not keyword:
+        print("Please enter a search keyword.")
+        return
+
+    results = tracker.search_expenses(keyword)
+
+    if results:
+        print(f"\nFound {len(results)} matching expense(s).")
+        display_expense_table(results)
+    else:
+        print("No matching expenses found.")
+
+
+def show_category_summary(tracker):
+    """Display category-wise spending."""
+
+    print("\n--- TOTALS BY CATEGORY ---")
+
+    category_totals = tracker.category_summary()
+
+    if not category_totals:
+        print("No expense records available.")
+        return
+
+    print(f"{'Category':<24} {'Total Spent':>16}")
+    print("-" * 42)
+
+    for category, amount in sorted(category_totals.items()):
+        print(f"{category:<24} {amount:>16,.2f}")
+
+    print("-" * 42)
+    print(f"{'Overall Total':<24} {tracker.total_expenses():>16,.2f}")
+
+
+def show_monthly_summary(tracker):
+    """Display monthly spending totals."""
+
+    print("\n--- MONTHLY TOTALS ---")
+
+    monthly_totals = tracker.monthly_summary()
+
+    if not monthly_totals:
+        print("No expense records available.")
+        return
+
+    print(f"{'Month':<16} {'Total Spent':>16}")
+    print("-" * 34)
+
+    for month, amount in sorted(monthly_totals.items()):
+        print(f"{month:<16} {amount:>16,.2f}")
+
+    print("-" * 34)
+    print(f"{'Overall Total':<16} {tracker.total_expenses():>16,.2f}")
 
 
 def main():
-    """Run the interactive expense tracker menu."""
-    csv_path = Path(__file__).resolve().parent / "data" / "expenses.csv"
+    """Run the interactive expense tracker application."""
+
+    tracker = ExpenseTracker()
 
     try:
-        expenses = load_expenses(csv_path)
+        tracker.expenses, tracker.skipped_rows = load_expenses()
+
     except (OSError, ValueError) as error:
-        print(f"Error: {error}")
+        print(f"Error loading expenses: {error}")
         return
 
+    print("\nWelcome to Personal Expense Tracker!")
+    print(f"Successfully loaded: {len(tracker.expenses)} expenses")
+    print(f"Skipped invalid rows: {tracker.skipped_rows}")
+
     while True:
+
         display_menu()
-        choice = input("Enter your choice (1-5): ").strip()
+
+        choice = input("Enter your choice (1-8): ").strip()
 
         if choice == "1":
-            print("\nALL EXPENSES")
-            display_expense_table(expenses)
-            print(f"{'Overall total:':<58} {total_spent(expenses):>14,.2f}")
+            print("\n--- ALL EXPENSES ---")
+            display_expense_table(tracker.expenses)
+
+            print(
+                f"\nOverall Total: "
+                f"Rs. {tracker.total_expenses():,.2f}"
+            )
 
         elif choice == "2":
-            print("\nTOTALS BY CATEGORY")
-            print(f"{'Category':<24} {'Total spent':>16}")
-            print("-" * 42)
-            for category, amount in sorted(totals_by_category(expenses).items()):
-                print(f"{category:<24} {amount:>16,.2f}")
-            print("-" * 42)
-            print(f"{'Overall total':<24} {total_spent(expenses):>16,.2f}")
+            show_category_summary(tracker)
 
         elif choice == "3":
-            expense = biggest_expense(expenses)
-            print("\nBIGGEST EXPENSE")
-            if expense is None:
-                print("No expense records are available.")
+            print("\n--- BIGGEST EXPENSE ---")
+
+            biggest = tracker.biggest_expense()
+
+            if biggest is None:
+                print("No expense records available.")
             else:
-                display_expense_table([expense])
+                display_expense_table([biggest])
 
         elif choice == "4":
-            print("Thank you for using Personal Expense Tracker. Goodbye!")
+            print("\nThank you for using Personal Expense Tracker!")
+            print("Goodbye!")
             break
 
         elif choice == "5":
-            print("\nMONTHLY TOTALS")
-            print(f"{'Month':<16} {'Total spent':>16}")
-            print("-" * 34)
-            for month, amount in sorted(totals_by_month(expenses).items()):
-                print(f"{month:<16} {amount:>16,.2f}")
-            print("-" * 34)
-            print(f"{'Overall total':<16} {total_spent(expenses):>16,.2f}")
+            show_monthly_summary(tracker)
+
+        elif choice == "6":
+            add_new_expense(tracker)
+
+        elif choice == "7":
+            search_expenses(tracker)
+
+        elif choice == "8":
+            print("\n--- EXPORT JSON REPORT ---")
+
+            try:
+                export_report(tracker.category_summary())
+
+            except OSError as error:
+                print(f"Error exporting report: {error}")
 
         else:
-            print("Invalid choice. Please enter a number from 1 to 5.")
+            print("Invalid choice! Please enter a number from 1 to 8.")
 
 
 if __name__ == "__main__":
