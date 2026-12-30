@@ -444,3 +444,18 @@ py main.py
 
 *SkillMe Python Internship – Week 2*
 
+<img width="730" height="1027" alt="sc4" src="https://github.com/user-attachments/assets/3f3720b0-6a55-4e35-b5fc-37fd322f1e33" />
+
+<img width="655" height="1036" alt="sc5" src="https://github.com/user-attachments/assets/3220f708-788f-4243-b5d0-d824dd04ca95" />
+
+<img width="630" height="1036" alt="sc6" src="https://github.com/user-attachments/assets/005ffb6b-6772-4a62-a0f1-21dc0b70f66c" />
+
+<img width="725" height="1010" alt="sc7" src="https://github.com/user-attachments/assets/c6b99779-6ac3-48dc-8000-c9d110345669" />
+
+<img width="664" height="961" alt="sc8" src="https://github.com/user-attachments/assets/51926c45-797e-496e-b056-2bb704b071aa" />
+
+
+
+
+
+
