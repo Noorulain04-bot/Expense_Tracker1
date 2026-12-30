@@ -307,3 +307,140 @@ Verified Proof of Work: https://www.skill-me-intern.in/portfolio.html?student_id
 
 <img width="687" height="1027" alt="sc3" src="https://github.com/user-attachments/assets/39d94ad1-a14d-4863-810b-29f9c0d526a7" />
 
+
+---
+
+# Week 2 – Expense Tracker Upgrade
+
+## Project Overview
+
+In Week 2 of the SkillMe Python Internship, the Personal Expense Tracker was upgraded using Object-Oriented Programming (OOP), modular architecture, and improved data handling.
+
+The main goal was to reorganize the existing application, improve code structure, and introduce new expense management features.
+
+## 1. Object-Oriented Programming (OOP)
+
+The application was reorganized using Python classes.
+
+### Expense Class
+
+Created an `Expense` class to represent individual expense records.
+
+It stores:
+- Date
+- Category
+- Description
+- Amount
+
+Implemented the `__str__()` method to display expense information in a readable format.
+
+### ExpenseTracker Class
+
+Created an `ExpenseTracker` class to manage expense records.
+
+Its methods include:
+
+- `add_expense()` – Adds a new expense to the collection.
+- `show_expenses()` – Displays expense records.
+- `total_expenses()` – Calculates overall spending.
+- `category_summary()` – Calculates category-wise totals.
+- `monthly_summary()` – Calculates monthly spending.
+- `biggest_expense()` – Finds the highest-value expense.
+- `search_expenses()` – Searches expenses using keywords.
+
+## 2. Modular Code Architecture
+
+The application was divided into separate Python modules to make the code more organized and maintainable.
+
+| File | Responsibility |
+|---|---|
+| `main.py` | Main menu and user interaction |
+| `tracker.py` | Expense and ExpenseTracker classes |
+| `storage.py` | CSV loading, saving, and JSON export |
+| `data/expenses.csv` | Stores expense records |
+| `report.json` | Stores exported category-wise reports |
+
+## 3. Add New Expense
+
+A new menu option was introduced to allow users to add expenses directly through the application.
+
+Features include:
+- Entering an expense date.
+- Entering a category.
+- Adding a description.
+- Entering an expense amount.
+- Validating user input.
+- Saving new expenses to the CSV file.
+
+New expense records are saved permanently and can be loaded again when the application restarts.
+
+## 4. Search Expenses
+
+Added a keyword-based search feature.
+
+- Users can search expenses by description.
+- Search is case-insensitive.
+- Matching expense records are displayed in a formatted table.
+- A message is displayed when no matching records are found.
+
+## 5. Messy CSV Data Handling
+
+Improved CSV loading to handle common real-world data problems.
+
+The application handles:
+
+- Blank CSV rows.
+- Missing expense amounts.
+- Invalid numeric values such as `abc`.
+- Empty date or category fields.
+- Extra spaces in CSV values.
+
+Invalid records are skipped instead of stopping the application, and the number of skipped rows is counted.
+
+## 6. JSON Report Generation
+
+Added functionality to export category-wise spending summaries into a JSON file.
+
+- Calculates total spending for each category.
+- Uses Python's built-in `json` module.
+- Saves the generated report in `report.json`.
+
+## 7. Improved Input Validation & Error Handling
+
+Added validation to improve application reliability.
+
+- Prevents empty required expense fields.
+- Checks that expense amounts are valid positive numbers.
+- Handles invalid numeric input.
+- Handles file-related errors during saving and report export.
+- Displays helpful messages for invalid menu choices.
+
+## 8. Technologies & Python Concepts
+
+- Python 3
+- Object-Oriented Programming (OOP)
+- Classes and Methods
+- Modular Programming
+- CSV File Handling
+- JSON File Handling
+- Exception Handling
+- Input Validation
+- Data Cleaning
+- Keyword-Based Searching
+
+## 9. How to Run Week 2
+
+Open the project directory in the terminal and run:
+
+```bash
+py main.py
+```
+
+## Week 2 Project Status
+
+**Development completed:** The application now includes OOP-based code organization, separate modules, expense creation, keyword searching, CSV data cleaning, input validation, and JSON report generation.
+
+---
+
+*SkillMe Python Internship – Week 2*
+
