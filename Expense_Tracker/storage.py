@@ -2,25 +2,29 @@
 import csv
 import json
 import os
-
 from tracker import Expense
-
 
 DATA_FILE = os.path.join("data", "expenses.csv")
 REPORT_FILE = "report.json"
 
 
-def load_expenses():
+def load_expenses(path=DATA_FILE):
     expenses = []
     skipped_rows = 0
 
-    if not os.path.exists(DATA_FILE):
-        print("Expenses CSV file not found.")
-        return expenses, skipped_rows
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"File not found: {path}")
 
     try:
-        with open(DATA_FILE, "r", newline="", encoding="utf-8") as file:
+        with open(path, "r", newline="", encoding="utf-8-sig") as file:
             reader = csv.DictReader(file, skipinitialspace=True)
+
+            required = {"date", "category", "description", "amount"}
+
+            if not reader.fieldnames or not required.issubset(
+                {name.strip().lower() for name in reader.fieldnames}
+            ):
+                raise ValueError("CSV has missing or incorrect columns.")
 
             for row in reader:
                 try:
@@ -32,10 +36,15 @@ def load_expenses():
                         skipped_rows += 1
                         continue
 
-                    date = (row.get("date") or "").strip()
-                    category = (row.get("category") or "").strip()
-                    description = (row.get("description") or "").strip()
-                    amount = (row.get("amount") or "").strip()
+                    cleaned_row = {
+                        (key or "").strip().lower(): (value or "").strip()
+                        for key, value in row.items()
+                    }
+
+                    date = cleaned_row.get("date", "")
+                    category = cleaned_row.get("category", "")
+                    description = cleaned_row.get("description", "")
+                    amount = cleaned_row.get("amount", "")
 
                     if not date or not category or not amount:
                         skipped_rows += 1
@@ -55,6 +64,7 @@ def load_expenses():
 
     except (OSError, csv.Error) as error:
         print("Error reading CSV:", error)
+        raise
 
     return expenses, skipped_rows
 
