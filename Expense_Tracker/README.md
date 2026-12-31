@@ -674,3 +674,14 @@ py -m pytest -v
 - CSS
 - Jinja2
 - pytest
+
+
+
+<img width="1919" height="982" alt="sc13" src="https://github.com/user-attachments/assets/5b1682d0-5c75-4aa4-87cf-f92552da359a" />
+
+<img width="1916" height="983" alt="sc14" src="https://github.com/user-attachments/assets/e17d0aa6-9809-4b54-a633-65053509d978" />
+
+<img width="1910" height="981" alt="sc15" src="https://github.com/user-attachments/assets/df0d1b51-824b-4c66-aaf1-e56bd9fe61fb" />
+
+<img width="1904" height="967" alt="sc16" src="https://github.com/user-attachments/assets/f517781f-9156-44f7-bffc-fe409f14501c" />
+
