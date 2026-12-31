@@ -463,6 +463,148 @@ This project was built during the remote [Python internship](https://www.skill-m
 Verified Proof of Work: https://www.skill-me-intern.in/portfolio.html?student_id=5175
 
 
+## Week 3 – SQLite Database Integration
+
+### 🎯 This Week's Goal
+
+This week, the Expense Tracker was upgraded from CSV-based storage to a SQLite database system.
+
+The main goal was to store expense records in a database, perform SQL queries, generate category-wise and monthly summaries, and manage expenses through command-line commands.
+
+### 📚 What I Learned
+
+- Working with SQLite databases using Python's built-in `sqlite3` module.
+- Creating database tables and managing records.
+- Writing SQL queries using `INSERT`, `SELECT`, `DELETE`, and `GROUP BY`.
+- Using parameterized SQL queries with `?` placeholders.
+- Importing existing CSV data into a database.
+- Building command-line tools using `argparse`.
+- Handling errors and invalid input.
+
+### 🛠️ Features Implemented
+
+**1. SQLite Database (`db.py`)**
+
+- Created a SQLite database named `expenses.db`.
+- Automatically creates the `expenses` table if it does not exist.
+- Added database functions:
+  - `add_expense()` – inserts a new expense.
+  - `get_all()` – retrieves all expense records.
+  - `totals_by_category()` – calculates category-wise totals using SQL `GROUP BY`.
+
+**2. CSV to SQLite Import**
+
+- Imports existing expense records from `data/expenses.csv`.
+- Reuses the Week 2 CSV cleaning logic.
+- Skips invalid rows and reports the number of skipped records.
+- Prevents duplicate records from being imported again.
+
+**3. Command-Line Interface (`main.py`)**
+
+Added command-line options using Python's `argparse`:
+
+- `import` – imports expenses from a CSV file.
+- `summary` – displays total expenses by category.
+- `add` – allows users to add a new expense.
+- `delete` – deletes an expense using its ID.
+- `export` – exports database records to a CSV file.
+
+**4. Monthly Expense Summary**
+
+- Added the `--month` option.
+- Displays expense totals for a selected month.
+- Uses SQL `WHERE date LIKE ?` to filter records.
+
+**5. Error Handling**
+
+The application handles:
+- Missing CSV files.
+- Incorrect CSV column names.
+- Invalid expense amounts.
+- Invalid month formats.
+- Database-related errors.
+
+### 💻 How to Run the Project
+
+**Display available commands:**
+
+```bash
+py main.py --help
+```
+
+**Import CSV data into SQLite:**
+
+```bash
+py main.py import data/expenses.csv
+```
+
+**View all expense summaries:**
+
+```bash
+py main.py summary
+```
+
+**View a monthly summary:**
+
+```bash
+py main.py summary --month 2025-03
+```
+
+**Add a new expense:**
+
+```bash
+py main.py add
+```
+
+**Delete an expense:**
+
+```bash
+py main.py delete 1
+```
+
+**Export expenses to CSV:**
+
+```bash
+py main.py export --format csv
+```
+
+### 📊 Project Structure
+
+```text
+Expense_Tracker/
+│
+├── data/
+│   └── expenses.csv
+│
+├── db.py
+├── main.py
+├── storage.py
+├── tracker.py
+├── report.json
+├── README.md
+└── .gitignore
+```
+
+### 🧰 Technologies Used
+
+- Python
+- SQLite
+- SQL
+- CSV
+- argparse
+- JSON
+
+### 🎉 Outcome
+
+Successfully upgraded the Expense Tracker to use SQLite database storage, with CSV importing, duplicate detection, category-wise summaries, monthly filtering, expense management, and CSV exporting.
+
+The database and original CSV data were verified to contain matching totals.
+
+<img width="1566" height="1005" alt="sc11" src="https://github.com/user-attachments/assets/9e7d5449-387f-4175-ac44-3f649625e0e9" />
+
+<img width="1785" height="1029" alt="sc12" src="https://github.com/user-attachments/assets/1ac189fc-89ef-4928-810a-d3af1a684943" />
+
+
 
 
 
