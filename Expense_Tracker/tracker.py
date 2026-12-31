@@ -1,4 +1,8 @@
 
+from db import add_expense as save_expense
+from db import get_all
+
+
 class Expense:
     def __init__(self, date, category, description, amount):
         self.date = date.strip()
@@ -17,8 +21,27 @@ class ExpenseTracker:
     def __init__(self):
         self.expenses = []
         self.skipped_rows = 0
+        self.load_from_database()
+
+    def load_from_database(self):
+        self.expenses = []
+
+        for row in get_all():
+            expense = Expense(
+                row[1],
+                row[2],
+                row[3] or "",
+                row[4]
+            )
+            self.expenses.append(expense)
 
     def add_expense(self, expense):
+        save_expense(
+            expense.date,
+            expense.category,
+            expense.description,
+            expense.amount
+        )
         self.expenses.append(expense)
 
     def show_expenses(self):
