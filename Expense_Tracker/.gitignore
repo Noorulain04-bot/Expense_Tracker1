@@ -26,3 +26,14 @@ expenses_export.csv
 # Operating system files
 .DS_Store
 Thumbs.db
+
+
+
+
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.pyc
+expenses.db
+instance/
