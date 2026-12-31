@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyAnalytics | Expense Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--purple:#a98aff;--blue:#61bfff;--muted:#9296b2}
+body{
+font-family:'Plus Jakarta Sans',sans-serif;color:#f7f5ff;min-height:100vh;
+background:radial-gradient(ellipse at 80% 0%,#29204d,transparent 38%),
+radial-gradient(ellipse at 0% 90%,#102447,transparent 40%),#090b19;
+padding:35px;
+}
+.container{max-width:1250px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px}
+.logo{font-size:24px;font-weight:800;color:#b49aff}
+.logo span{color:white}
+.back{
+text-decoration:none;color:#d4c7ff;padding:12px 17px;border-radius:12px;
+background:linear-gradient(145deg,#25213f,#171b30);
+border:1px solid #ffffff18;box-shadow:0 8px 20px #0005;transition:.3s;
+}
+.back:hover{transform:translateY(-3px);border-color:#a98aff77}
+.heading{margin-bottom:28px}
+.heading h1{font-size:30px;letter-spacing:-1px;margin-bottom:9px}
+.heading p{font-size:13px;color:var(--muted)}
+.card{
+padding:27px;border-radius:22px;margin-bottom:24px;
+background:linear-gradient(145deg,#20233c,#121629);
+border:1px solid #ffffff13;
+box-shadow:9px 13px 30px #0006,inset 1px 1px 1px #ffffff16;
+transition:.3s;
+}
+.card:hover{border-color:#9d80ed35}
+.card h2{font-size:16px;margin-bottom:22px}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+input{
+width:100%;padding:14px;border-radius:12px;
+border:1px solid #ffffff18;background:#0e1223;
+color:#f6f3ff;outline:none;font-family:inherit;font-size:12px;
+transition:.3s;
+}
+input:focus{border-color:#9c7aff;box-shadow:0 0 0 3px #9270ff20}
+input::placeholder{color:#777c9a}
+input[type=date],input[type=month]{color-scheme:dark}
+button{
+padding:14px 21px;border:1px solid #c2aaff55;border-radius:12px;
+background:linear-gradient(120deg,#a17bfa,#6450c5 65%,#397fb5);
+color:white;font-family:inherit;font-weight:700;cursor:pointer;
+box-shadow:0 8px 20px #7654d54a,inset 0 1px 1px #ffffff66;
+transition:.3s;
+}
+button:hover{transform:translateY(-3px);box-shadow:0 12px 25px #7654d577}
+.error{
+padding:13px 16px;border-radius:11px;background:#61253a66;
+border:1px solid #ff729455;color:#ffafc0;font-size:12px;margin-bottom:17px;
+}
+.filter-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.filter-row input{max-width:230px}
+.clear{
+color:#bcaaff;text-decoration:none;font-size:12px;font-weight:700;padding:12px;
+}
+.table-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.table-heading h2{margin:0}
+.badge{
+font-size:10px;letter-spacing:1px;color:#c6b4ff;
+background:#8b69db25;border:1px solid #a58aff35;
+padding:9px 13px;border-radius:30px;
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{
+padding:16px;text-align:left;font-size:10px;letter-spacing:1px;
+color:#a8a4c3;background:#ffffff08;
+}
+td{padding:17px 16px;font-size:12px;color:#deddec;border-bottom:1px solid #ffffff0c}
+tr:hover td{background:#ffffff07}
+.category{
+display:inline-block;padding:7px 12px;border-radius:20px;
+background:linear-gradient(120deg,#7453b64d,#2d65904d);
+border:1px solid #a98aff35;color:#d2c0ff;font-size:10px;font-weight:700;
+}
+.amount{color:#c1aaff;font-weight:800}
+.empty{text-align:center;color:#9398b2;padding:35px}
+.footer{text-align:center;color:#646985;font-size:10px;margin-top:30px}
+@media(max-width:850px){body{padding:22px}.form-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){
+body{padding:17px}.heading h1{font-size:24px}
+.form-grid{grid-template-columns:1fr}.card{padding:20px}
+.topbar{gap:12px}.table-heading{gap:10px;align-items:flex-start}
+}
+
+/* PREMIUM MAGICAL ATMOSPHERE */
+
+body {
+    background:
+        radial-gradient(ellipse at 15% 15%, #45205f 0%, transparent 35%),
+        radial-gradient(ellipse at 85% 20%, #123d59 0%, transparent 32%),
+        radial-gradient(ellipse at 70% 90%, #432044 0%, transparent 35%),
+        #080817;
+    background-attachment: fixed;
+}
+
+/* Floating ambient lights */
+.ambient {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ambient > * {
+    position: absolute;
+}
+
+.orb {
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: .35;
+    animation: floatOrb 12s ease-in-out infinite alternate;
+}
+
+.orb-one {
+    width: 130px;
+    height: 130px;
+    left: 8%;
+    top: 30%;
+    background: radial-gradient(circle at 30% 25%, #ffffff, #a66aff 35%, #5423a5);
+    box-shadow: 0 0 70px #a66aff77;
+}
+
+.orb-two {
+    width: 95px;
+    height: 95px;
+    right: 8%;
+    top: 65%;
+    background: radial-gradient(circle at 30% 25%, #fff, #64cfff 35%, #3252bb);
+    animation-delay: -4s;
+    box-shadow: 0 0 65px #56bfff77;
+}
+
+.orb-three {
+    width: 55px;
+    height: 55px;
+    right: 25%;
+    top: 12%;
+    background: radial-gradient(circle at 30% 25%, #fff, #e9b9ff 40%, #a34bca);
+    animation-delay: -7s;
+}
+
+@keyframes floatOrb {
+    from { transform: translate3d(0, 0, 0) rotate(0deg); }
+    to { transform: translate3d(25px, -45px, 0) rotate(35deg); }
+}
+
+/* Sparkling stars */
+.star {
+    color: #ffe3ad;
+    font-size: 18px;
+    text-shadow: 0 0 12px #f8d38b, 0 0 25px #c79aff;
+    animation: sparkle 3s ease-in-out infinite;
+}
+
+.s1 { left: 12%; top: 15%; }
+.s2 { left: 48%; top: 9%; animation-delay: 1s; }
+.s3 { right: 12%; top: 35%; animation-delay: 1.7s; }
+.s4 { right: 30%; bottom: 12%; animation-delay: .5s; }
+.s5 { left: 25%; bottom: 15%; animation-delay: 2s; }
+
+@keyframes sparkle {
+    0%,100% { opacity: .2; transform: scale(.7) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.4) rotate(30deg); }
+}
+
+/* Floating glass balloons */
+.balloon {
+    width: 45px;
+    height: 58px;
+    border-radius: 50% 50% 45% 45%;
+    opacity: .4;
+    background: linear-gradient(135deg, #e7c8ff, #9366ed 55%, #4233a3);
+    box-shadow: inset -9px -9px 15px #1c145c77,
+                inset 7px 7px 12px #ffffff88,
+                0 0 25px #a67aff55;
+    animation: balloonFloat 9s ease-in-out infinite;
+}
+
+.balloon:after {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 35px;
+    top: 57px;
+    left: 22px;
+    background: linear-gradient(#c5a7ff66, transparent);
+}
+
+.balloon-one { right: 6%; top: 22%; }
+.balloon-two {
+    left: 5%;
+    bottom: 20%;
+    width: 30px;
+    height: 40px;
+    background: linear-gradient(135deg, #ffd7e8, #e77ba9);
+    animation-delay: -3s;
+}
+.balloon-three {
+    right: 18%;
+    bottom: 8%;
+    width: 24px;
+    height: 32px;
+    background: linear-gradient(135deg, #a7e7ff, #4b8be9);
+    animation-delay: -5s;
+}
+
+@keyframes balloonFloat {
+    0%,100% { transform: translateY(0) rotate(-7deg); }
+    50% { transform: translateY(-35px) rotate(9deg); }
+}
+
+/* Premium glass effect */
+.card, .category-card, .table-card, .total-card {
+    backdrop-filter: blur(16px);
+}
+
+.category-card {
+    border: 1px solid #c6aaff22;
+}
+
+.category-card:hover {
+    box-shadow: 0 20px 45px #0008,
+                0 0 28px #a477ff33,
+                inset 0 1px 1px #ffffff44;
+}
+
+button, .view-btn, .back {
+    position: relative;
+    overflow: hidden;
+}
+
+button:before, .view-btn:before, .back:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #ffffff44, transparent);
+    transform: skewX(-25deg);
+    transition: .6s;
+}
+
+button:hover:before, .view-btn:hover:before, .back:hover:before {
+    left: 150%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orb, .star, .balloon {
+        animation: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="ambient" aria-hidden="true">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+    <div class="orb orb-three"></div>
+
+    <span class="star s1">✦</span>
+    <span class="star s2">✧</span>
+    <span class="star s3">✦</span>
+    <span class="star s4">✧</span>
+    <span class="star s5">✦</span>
+
+    <div class="balloon balloon-one"></div>
+    <div class="balloon balloon-two"></div>
+    <div class="balloon balloon-three"></div>
+</div>
+
+<div class="container">
+
+<div class="topbar">
+<div class="logo">✦ Py<span>Analytics</span></div>
+<a class="back" href="{{ url_for('dashboard') }}">← Dashboard</a>
+</div>
+
+<div class="heading">
+<h1>Expense Management ✦</h1>
+<p>Manage, organize and monitor your expenses in one place.</p>
+</div>
+
+<div class="card">
+<h2>＋ &nbsp; Add New Expense</h2>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form action="{{ url_for('add') }}" method="POST">
+<div class="form-grid">
+<input type="date" name="date" required>
+<input type="text" name="category" placeholder="Category" required>
+<input type="text" name="description" placeholder="Description" required>
+<input type="number" name="amount" placeholder="Amount (Rs.)" min="0.01" step="0.01" required>
+</div>
+<br>
+<button type="submit">＋ &nbsp; Add Expense</button>
+</form>
+</div>
+
+<div class="card">
+<h2>◷ &nbsp; Filter Transactions</h2>
+<form method="GET" action="{{ url_for('expenses_page') }}">
+<div class="filter-row">
+<input type="month" name="month" value="{{ month }}">
+<button type="submit">Apply Filter ↗</button>
+<a class="clear" href="{{ url_for('expenses_page') }}">Clear Filter</a>
+</div>
+</form>
+</div>
+
+<div class="card">
+<div class="table-heading">
+<h2>Transaction Records</h2>
+<span class="badge">EXPENSE HISTORY</span>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>DATE</th>
+<th>CATEGORY</th>
+<th>DESCRIPTION</th>
+<th>AMOUNT</th>
+</tr>
+</thead>
+<tbody>
+{% for expense in expenses %}
+<tr>
+<td>{{ expense[1] }}</td>
+<td><span class="category">{{ expense[2] }}</span></td>
+<td>{{ expense[3] }}</td>
+<td class="amount">Rs. {{ "%.2f"|format(expense[4]) }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4" class="empty">No expenses found. Add your first expense!</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="footer">© 2026 PyAnalytics · Smart Expense Management</div>
+</div>
+</body>
+</html>
