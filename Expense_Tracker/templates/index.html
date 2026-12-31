@@ -1,0 +1,715 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyAnalytics | Premium Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+--bg:#090b19;
+--panel:#15182b;
+--purple:#9671ff;
+--blue:#55b8ff;
+--gold:#e8c78b;
+--muted:#898da9;
+}
+
+body{
+font-family:'Plus Jakarta Sans',sans-serif;
+background:
+radial-gradient(ellipse at 15% 15%,#45205f 0%,transparent 35%),
+radial-gradient(ellipse at 85% 20%,#123d59 0%,transparent 32%),
+radial-gradient(ellipse at 70% 90%,#432044 0%,transparent 35%),
+#080817;
+background-attachment:fixed;
+color:#f7f5ff;
+min-height:100vh;
+}
+
+.layout{
+display:flex;
+min-height:100vh;
+position:relative;
+z-index:1;
+}
+
+.sidebar{
+width:245px;
+padding:32px 22px;
+background:rgba(16,18,37,.8);
+border-right:1px solid #ffffff12;
+backdrop-filter:blur(20px);
+display:flex;
+flex-direction:column;
+}
+
+.logo{
+font-size:24px;
+font-weight:800;
+letter-spacing:-1px;
+color:#b49aff;
+}
+
+.logo span{color:white}
+
+.tagline{
+font-size:10px;
+letter-spacing:2px;
+color:#747895;
+margin-top:8px;
+margin-bottom:50px;
+}
+
+.nav-label{
+font-size:10px;
+letter-spacing:2px;
+color:#6f7391;
+margin:0 12px 15px;
+}
+
+.nav-link{
+display:block;
+text-decoration:none;
+color:#9296b2;
+padding:15px;
+border-radius:13px;
+margin-bottom:10px;
+font-size:13px;
+font-weight:600;
+transition:.3s;
+}
+
+.nav-link:hover,.nav-link.active{
+color:white;
+background:linear-gradient(110deg,#7955dc44,#3c8fdc22);
+border:1px solid #a88aff42;
+box-shadow:0 8px 25px #8054e522;
+}
+
+.sidebar-bottom{
+margin-top:auto;
+padding:19px;
+border-radius:18px;
+background:linear-gradient(145deg,#292044,#152b48);
+border:1px solid #ffffff16;
+box-shadow:8px 10px 25px #0005,inset 1px 1px 1px #ffffff20;
+}
+
+.sidebar-bottom h3{
+font-size:13px;
+margin:10px 0 7px;
+}
+
+.sidebar-bottom p{
+font-size:11px;
+color:#a6a7c0;
+line-height:1.7;
+}
+
+.main{
+flex:1;
+padding:35px 45px;
+min-width:0;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:38px;
+}
+
+.breadcrumb{
+font-size:10px;
+letter-spacing:2px;
+color:#8589a6;
+}
+
+.profile{
+width:44px;
+height:44px;
+border-radius:15px;
+display:grid;
+place-items:center;
+background:linear-gradient(145deg,#a98bff,#5269d9);
+font-weight:800;
+box-shadow:0 7px 22px #7552d866;
+}
+
+.welcome{margin-bottom:28px}
+
+.welcome h1{
+font-size:30px;
+letter-spacing:-1px;
+margin-bottom:9px;
+}
+
+.welcome p{
+font-size:13px;
+color:var(--muted);
+}
+
+.total-card{
+position:relative;
+overflow:hidden;
+padding:32px 35px;
+border-radius:25px;
+background:linear-gradient(115deg,#39236b,#553a9d 48%,#176b9e);
+border:1px solid #c5aaff55;
+box-shadow:0 22px 45px #0007,0 0 35px #7952d52a;
+margin-bottom:30px;
+transition:.35s;
+}
+
+.total-card:hover{transform:translateY(-5px)}
+
+.total-label{
+font-size:12px;
+color:#ded3ff;
+letter-spacing:1px;
+}
+
+.total-amount{
+font-size:clamp(30px,4vw,43px);
+font-weight:800;
+margin:15px 0 10px;
+}
+
+.total-note{
+font-size:11px;
+color:#d0c7ed;
+}
+
+.total-icon{
+position:absolute;
+right:40px;
+top:35px;
+font-size:68px;
+color:#ffffff35;
+}
+
+.section-heading{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin:28px 0 17px;
+}
+
+.section-heading h2{font-size:17px}
+
+.section-heading span{
+font-size:11px;
+color:var(--muted);
+}
+
+.category-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+gap:17px;
+}
+
+.category-card{
+position:relative;
+overflow:hidden;
+padding:22px;
+border-radius:20px;
+background:linear-gradient(145deg,#20233c,#121629);
+border:1px solid #c6aaff22;
+box-shadow:8px 12px 25px #0005;
+transition:.35s;
+backdrop-filter:blur(16px);
+}
+
+.category-card:hover{
+transform:translateY(-7px);
+border-color:#a58aff66;
+box-shadow:0 18px 30px #0007,0 0 20px #926aff19;
+}
+
+.category-icon{
+width:43px;
+height:43px;
+border-radius:14px;
+display:grid;
+place-items:center;
+font-size:20px;
+margin-bottom:20px;
+}
+
+.purple{background:linear-gradient(145deg,#aa8aff,#6845cb)}
+.blue{background:linear-gradient(145deg,#7bd5ff,#327bc9)}
+.pink{background:linear-gradient(145deg,#ff9fc8,#c94c8d)}
+.green{background:linear-gradient(145deg,#83e5c4,#278b78)}
+.yellow{background:linear-gradient(145deg,#f5d28e,#b88639)}
+
+.category-card h3{
+font-size:12px;
+color:#a5a7c1;
+margin-bottom:9px;
+}
+
+.category-card p{
+font-size:18px;
+font-weight:800;
+color:#f5f2ff;
+}
+
+/* CHART.JS STRETCH GOAL */
+
+.chart-card{
+margin-top:30px;
+padding:25px;
+border-radius:22px;
+background:linear-gradient(145deg,#1c2036,#111526);
+border:1px solid #ffffff18;
+box-shadow:8px 12px 30px #0005;
+}
+
+.chart-card h2{
+font-size:17px;
+margin-bottom:8px;
+}
+
+.chart-subtitle{
+color:var(--muted);
+font-size:11px;
+margin-bottom:22px;
+}
+
+.chart-wrap{
+position:relative;
+width:100%;
+height:320px;
+}
+
+.chart-empty{
+text-align:center;
+padding:70px 10px;
+color:var(--muted);
+font-size:13px;
+}
+
+.table-card{
+padding:25px;
+border-radius:22px;
+background:linear-gradient(145deg,#1c2036,#111526);
+border:1px solid #ffffff12;
+box-shadow:8px 12px 30px #0005;
+}
+
+.view-btn{
+text-decoration:none;
+color:#c3adff;
+background:#7653c52b;
+border:1px solid #9874ed44;
+padding:10px 15px;
+border-radius:10px;
+font-size:11px;
+font-weight:700;
+transition:.3s;
+}
+
+.view-btn:hover{
+background:#7955dc;
+color:white;
+}
+
+.table-wrap{overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:400px;
+}
+
+th{
+text-align:left;
+color:#8c91ad;
+font-size:10px;
+letter-spacing:1px;
+padding:15px;
+background:#ffffff06;
+}
+
+td{
+padding:16px 15px;
+border-bottom:1px solid #ffffff0b;
+font-size:12px;
+color:#d8d8e9;
+}
+
+tr:hover td{background:#ffffff06}
+
+.amount{
+color:#bda6ff;
+font-weight:700;
+}
+
+.empty{
+text-align:center;
+color:#898da9;
+padding:25px;
+}
+
+.footer{
+text-align:center;
+color:#626783;
+font-size:10px;
+margin-top:28px;
+}
+
+/* BACKGROUND ANIMATIONS */
+
+.ambient{
+position:fixed;
+inset:0;
+overflow:hidden;
+pointer-events:none;
+z-index:0;
+}
+
+.ambient>*{position:absolute}
+
+.orb{
+border-radius:50%;
+filter:blur(2px);
+opacity:.35;
+animation:floatOrb 12s ease-in-out infinite alternate;
+}
+
+.orb-one{
+width:130px;
+height:130px;
+left:8%;
+top:30%;
+background:radial-gradient(circle at 30% 25%,#fff,#a66aff 35%,#5423a5);
+}
+
+.orb-two{
+width:95px;
+height:95px;
+right:8%;
+top:65%;
+background:radial-gradient(circle at 30% 25%,#fff,#64cfff 35%,#3252bb);
+animation-delay:-4s;
+}
+
+.orb-three{
+width:55px;
+height:55px;
+right:25%;
+top:12%;
+background:radial-gradient(circle at 30% 25%,#fff,#e9b9ff 40%,#a34bca);
+animation-delay:-7s;
+}
+
+@keyframes floatOrb{
+from{transform:translate(0,0)}
+to{transform:translate(25px,-45px)}
+}
+
+.star{
+color:#ffe3ad;
+font-size:18px;
+text-shadow:0 0 12px #f8d38b;
+animation:sparkle 3s ease-in-out infinite;
+}
+
+.s1{left:12%;top:15%}
+.s2{left:48%;top:9%;animation-delay:1s}
+.s3{right:12%;top:35%;animation-delay:1.7s}
+.s4{right:30%;bottom:12%;animation-delay:.5s}
+.s5{left:25%;bottom:15%;animation-delay:2s}
+
+@keyframes sparkle{
+0%,100%{opacity:.2;transform:scale(.7)}
+50%{opacity:1;transform:scale(1.4)}
+}
+
+.balloon{
+width:45px;
+height:58px;
+border-radius:50%;
+opacity:.4;
+background:linear-gradient(135deg,#e7c8ff,#9366ed 55%,#4233a3);
+box-shadow:0 0 25px #a67aff55;
+animation:balloonFloat 9s ease-in-out infinite;
+}
+
+.balloon-one{right:6%;top:22%}
+
+.balloon-two{
+left:5%;
+bottom:20%;
+width:30px;
+height:40px;
+animation-delay:-3s;
+}
+
+.balloon-three{
+right:18%;
+bottom:8%;
+width:24px;
+height:32px;
+animation-delay:-5s;
+}
+
+@keyframes balloonFloat{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-35px)}
+}
+
+@media(max-width:850px){
+.sidebar{width:190px}
+.main{padding:25px}
+}
+
+@media(max-width:650px){
+.layout{display:block}
+.sidebar{width:100%;padding:17px}
+.tagline,.nav-label,.sidebar-bottom{display:none}
+.sidebar nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav-link{padding:10px;margin:0}
+.main{padding:22px 16px}
+.welcome h1{font-size:24px}
+.total-card{padding:25px}
+.total-icon{right:20px;font-size:48px}
+.chart-card{padding:16px}
+.chart-wrap{height:260px}
+}
+
+@media(prefers-reduced-motion:reduce){
+.orb,.star,.balloon{animation:none}
+}
+</style>
+</head>
+
+<body>
+
+<div class="ambient" aria-hidden="true">
+<div class="orb orb-one"></div>
+<div class="orb orb-two"></div>
+<div class="orb orb-three"></div>
+<span class="star s1">✦</span>
+<span class="star s2">✧</span>
+<span class="star s3">✦</span>
+<span class="star s4">✧</span>
+<span class="star s5">✦</span>
+<div class="balloon balloon-one"></div>
+<div class="balloon balloon-two"></div>
+<div class="balloon balloon-three"></div>
+</div>
+
+<div class="layout">
+
+<aside class="sidebar">
+<div class="logo">✦ Py<span>Analytics</span></div>
+<div class="tagline">INTELLIGENT FINANCE HUB</div>
+<div class="nav-label">WORKSPACE</div>
+
+<nav>
+<a class="nav-link active" href="{{ url_for('dashboard') }}">◈ &nbsp; Dashboard</a>
+<a class="nav-link" href="{{ url_for('expenses_page') }}">▤ &nbsp; Expenses</a>
+</nav>
+
+<div class="sidebar-bottom">
+<div style="font-size:28px">✧</div>
+<h3>Financial Insights</h3>
+<p>Understand your spending. Make smarter decisions.</p>
+</div>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+<div class="breadcrumb">PYANALYTICS &nbsp; / &nbsp; OVERVIEW</div>
+<div class="profile">P</div>
+</div>
+
+<div class="welcome">
+<h1>Dashboard Overview ✦</h1>
+<p>Your personal finance command center.</p>
+</div>
+
+<div class="total-card">
+<div class="total-label">TOTAL EXPENDITURE</div>
+<div class="total-amount">Rs. {{ "%.2f"|format(total_spent) }}</div>
+<div class="total-note">Your complete recorded spending</div>
+<div class="total-icon">◈</div>
+</div>
+
+<div class="section-heading">
+<h2>Category Overview</h2>
+<span>YOUR SPENDING DISTRIBUTION</span>
+</div>
+
+<div class="category-grid">
+
+{% for category, total in categories %}
+<div class="category-card">
+<div class="category-icon {% if loop.index % 5 == 1 %}purple{% elif loop.index % 5 == 2 %}blue{% elif loop.index % 5 == 3 %}pink{% elif loop.index % 5 == 4 %}green{% else %}yellow{% endif %}">
+{% if loop.index % 5 == 1 %}✦{% elif loop.index % 5 == 2 %}◈{% elif loop.index % 5 == 3 %}♡{% elif loop.index % 5 == 4 %}↗{% else %}◇{% endif %}
+</div>
+<h3>{{ category }}</h3>
+<p>Rs. {{ "%.2f"|format(total) }}</p>
+</div>
+{% else %}
+<div class="category-card">
+<h3>No categories yet</h3>
+<p>Add an expense to begin.</p>
+</div>
+{% endfor %}
+
+</div>
+
+<!-- CHART.JS STRETCH GOAL -->
+
+<div class="chart-card">
+<h2>Category Spending Analytics ✦</h2>
+<p class="chart-subtitle">Compare your spending across different categories.</p>
+
+{% if categories %}
+<div class="chart-wrap">
+<canvas id="categoryChart"></canvas>
+</div>
+{% else %}
+<div class="chart-empty">
+No category data available yet. Add an expense to see your chart.
+</div>
+{% endif %}
+</div>
+
+<div class="section-heading">
+<h2>Spending Breakdown</h2>
+<a class="view-btn" href="{{ url_for('expenses_page') }}">View Expenses ↗</a>
+</div>
+
+<div class="table-card">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>CATEGORY</th>
+<th>TOTAL AMOUNT</th>
+</tr>
+</thead>
+
+<tbody>
+{% for category, total in categories %}
+<tr>
+<td>{{ category }}</td>
+<td class="amount">Rs. {{ "%.2f"|format(total) }}</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="2" class="empty">No expense data available yet.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="footer">
+© 2026 PyAnalytics · Local Automation & Data Processing Hub
+</div>
+
+</main>
+</div>
+
+<script>
+const categoryData = {{ categories | tojson }};
+
+const chartCanvas = document.getElementById("categoryChart");
+
+if (chartCanvas && categoryData.length > 0) {
+
+    const labels = categoryData.map(item => item[0]);
+    const amounts = categoryData.map(item => Number(item[1]));
+
+    new Chart(chartCanvas, {
+        type: "bar",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Amount (Rs.)",
+                data: amounts,
+
+                backgroundColor: [
+                    "rgba(150,113,255,0.78)",
+                    "rgba(85,184,255,0.78)",
+                    "rgba(255,159,200,0.78)",
+                    "rgba(131,229,196,0.78)",
+                    "rgba(245,210,142,0.78)"
+                ],
+
+                borderColor: [
+                    "#9671ff",
+                    "#55b8ff",
+                    "#ff9fc8",
+                    "#83e5c4",
+                    "#f5d28e"
+                ],
+
+                borderWidth: 1.5,
+                borderRadius: 9,
+                maxBarThickness: 58
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            animation: {
+                duration: 1000
+            },
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#d8d8e9",
+                        font: {
+                            family: "Plus Jakarta Sans"
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#a5a7c1"
+                    },
+                    grid: {
+                        color: "rgba(255,255,255,0.05)"
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#a5a7c1"
+                    },
+                    grid: {
+                        color: "rgba(255,255,255,0.08)"
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
