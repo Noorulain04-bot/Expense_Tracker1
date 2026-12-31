@@ -612,3 +612,65 @@ This project was built during the remote [Python internship](https://www.skill-m
 [![SkillMe Python internship](https://img.shields.io/static/v1?label=SkillMe&message=Python%20internship&color=4f46e5)](https://www.skill-me-intern.in/portfolio.html?student_id=5175)
 
 Verified Proof of Work: https://www.skill-me-intern.in/portfolio.html?student_id=5175
+
+
+## Week 4 — Flask Web Dashboard
+
+### Overview
+In Week 4, the Expense Tracker was upgraded into a web-based application using Flask. Users can view expense summaries, browse all expenses, filter expenses by month, and add new expenses through a web form.
+
+### Features Added
+- Created a Flask web application using `app.py`.
+- Added a dashboard showing total spending and category-wise totals.
+- Created an expenses page to display all saved expenses.
+- Added month-based expense filtering.
+- Created an HTML form to add new expenses.
+- Added input validation to prevent invalid or non-positive amounts.
+- Connected the web application with the existing SQLite database.
+- Added automated tests using pytest.
+
+### How to Run the Web Application
+
+1. Install the required dependencies:
+
+```bash
+py -m pip install -r requirements.txt
+```
+
+2. Start the Flask application:
+
+```bash
+py -m flask --app app run
+```
+
+3. Open the dashboard in your browser:
+
+`http://127.0.0.1:5000/`
+
+4. Open the expenses page:
+
+`http://127.0.0.1:5000/expenses`
+
+### How to Run Tests
+
+Run the following command:
+
+```bash
+py -m pytest -v
+```
+
+### Testing Results
+- 4 automated tests passed.
+- Bad-row cleaning tested.
+- Category totals tested.
+- Month filtering tested.
+- Adding expenses tested.
+
+### Technologies Used
+- Python
+- Flask
+- SQLite
+- HTML
+- CSS
+- Jinja2
+- pytest
