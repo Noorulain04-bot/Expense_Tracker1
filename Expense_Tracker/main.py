@@ -1,222 +1,192 @@
 
-"""Personal Expense Tracker - Python CLI Application."""
+import argparse
+import csv
+import sqlite3
+from datetime import datetime
 
-import math
-
-from tracker import Expense, ExpenseTracker
-from storage import load_expenses, append_expense, export_report
+from db import add_expense, get_all, totals_by_category
+from storage import load_expenses
 
 
-def display_expense_table(expenses):
-    """Display expenses in aligned columns."""
+def import_csv(path):
+    expenses, skipped = load_expenses(path)
 
-    if not expenses:
-        print("No expenses available.")
-        return
+    added = 0
+    existing = get_all()
 
-    print()
-    print(
-        f"{'Date':<12} {'Category':<14} "
-        f"{'Description':<30} {'Amount':>14}"
-    )
-    print("-" * 74)
+    existing_records = {
+        (row[1], row[2], row[3] or "", float(row[4]))
+        for row in existing
+    }
 
     for expense in expenses:
-        print(
-            f"{expense.date:<12} "
-            f"{expense.category:<14} "
-            f"{expense.description:<30.30} "
-            f"{expense.amount:>14,.2f}"
-        )
+        try:
+            datetime.strptime(expense.date, "%Y-%m-%d")
 
-    print("-" * 74)
+            if expense.amount < 0:
+                skipped += 1
+                continue
+
+            record = (
+                expense.date,
+                expense.category,
+                expense.description or "",
+                float(expense.amount)
+            )
+
+            if record in existing_records:
+                skipped += 1
+                continue
+
+            add_expense(
+                expense.date,
+                expense.category,
+                expense.description,
+                expense.amount
+            )
+
+            existing_records.add(record)
+            added += 1
+
+        except (ValueError, TypeError):
+            skipped += 1
+
+    print(f"Import complete: {added} added, {skipped} skipped.")
 
 
-def display_menu():
-    """Display the main menu."""
-
-    print("\n" + "=" * 42)
-    print("       PERSONAL EXPENSE TRACKER")
-    print("=" * 42)
-    print("1. Show All Expenses")
-    print("2. Totals by Category")
-    print("3. Biggest Expense")
-    print("4. Quit")
-    print("5. Monthly Totals")
-    print("6. Add New Expense")
-    print("7. Search Expense")
-    print("8. Export JSON Report")
-    print("-" * 42)
-
-
-def add_new_expense(tracker):
-    """Get expense details and save a new expense."""
-
-    print("\n--- ADD NEW EXPENSE ---")
-
-    date = input("Enter date (YYYY-MM-DD): ").strip()
-    category = input("Enter category: ").strip()
-    description = input("Enter description: ").strip()
-
-    if not date or not category or not description:
-        print("Date, category and description cannot be empty.")
-        return
-
-    try:
-        amount = float(input("Enter amount: ").strip())
-
-        if not math.isfinite(amount) or amount <= 0:
-            print("Amount must be a valid positive number.")
+def show_summary(month=None):
+    if month:
+        try:
+            datetime.strptime(month, "%Y-%m")
+        except ValueError:
+            print("Error: month must use YYYY-MM format.")
             return
 
-    except ValueError:
-        print("Invalid amount! Please enter a numeric value.")
+    totals = totals_by_category(month)
+
+    if not totals:
+        print("No expenses found.")
         return
 
-    expense = Expense(date, category, description, amount)
+    print("\nExpense Summary")
+    print("--------------------")
+
+    grand_total = 0
+
+    for category, total in totals:
+        print(f"{category}: {total:.2f}")
+        grand_total += total
+
+    print("--------------------")
+    print(f"Total: {grand_total:.2f}")
+
+
+def add_interactive():
+    try:
+        date = input("Date (YYYY-MM-DD): ").strip()
+        datetime.strptime(date, "%Y-%m-%d")
+
+        category = input("Category: ").strip()
+        description = input("Description: ").strip()
+        amount = float(input("Amount: "))
+
+        if not category or amount < 0:
+            raise ValueError
+
+        add_expense(date, category, description, amount)
+        print("Expense added successfully.")
+
+    except ValueError:
+        print("Error: enter a valid date, category and amount.")
+
+
+def delete_expense(expense_id):
+    conn = sqlite3.connect("expenses.db")
 
     try:
-        append_expense(expense)
-        tracker.add_expense(expense)
+        cursor = conn.execute(
+            "DELETE FROM expenses WHERE id = ?",
+            (expense_id,)
+        )
+        conn.commit()
 
-        print("\nExpense added successfully!")
-        print(expense)
+        if cursor.rowcount:
+            print("Expense deleted.")
+        else:
+            print("No expense found with that ID.")
 
-    except OSError as error:
-        print(f"Error saving expense: {error}")
-
-
-def search_expenses(tracker):
-    """Search expenses using a description keyword."""
-
-    print("\n--- SEARCH EXPENSES ---")
-
-    keyword = input("Enter keyword: ").strip()
-
-    if not keyword:
-        print("Please enter a search keyword.")
-        return
-
-    results = tracker.search_expenses(keyword)
-
-    if results:
-        print(f"\nFound {len(results)} matching expense(s).")
-        display_expense_table(results)
-    else:
-        print("No matching expenses found.")
+    finally:
+        conn.close()
 
 
-def show_category_summary(tracker):
-    """Display category-wise spending."""
+def export_csv(path):
+    rows = get_all()
 
-    print("\n--- TOTALS BY CATEGORY ---")
+    with open(path, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow([
+            "id", "date", "category", "description", "amount"
+        ])
+        writer.writerows(rows)
 
-    category_totals = tracker.category_summary()
-
-    if not category_totals:
-        print("No expense records available.")
-        return
-
-    print(f"{'Category':<24} {'Total Spent':>16}")
-    print("-" * 42)
-
-    for category, amount in sorted(category_totals.items()):
-        print(f"{category:<24} {amount:>16,.2f}")
-
-    print("-" * 42)
-    print(f"{'Overall Total':<24} {tracker.total_expenses():>16,.2f}")
-
-
-def show_monthly_summary(tracker):
-    """Display monthly spending totals."""
-
-    print("\n--- MONTHLY TOTALS ---")
-
-    monthly_totals = tracker.monthly_summary()
-
-    if not monthly_totals:
-        print("No expense records available.")
-        return
-
-    print(f"{'Month':<16} {'Total Spent':>16}")
-    print("-" * 34)
-
-    for month, amount in sorted(monthly_totals.items()):
-        print(f"{month:<16} {amount:>16,.2f}")
-
-    print("-" * 34)
-    print(f"{'Overall Total':<16} {tracker.total_expenses():>16,.2f}")
+    print(f"CSV exported to {path}")
 
 
 def main():
-    """Run the interactive expense tracker application."""
+    parser = argparse.ArgumentParser(
+        description="PyAnalytics Expense Tracker"
+    )
 
-    tracker = ExpenseTracker()
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
+
+    import_parser = subparsers.add_parser("import")
+    import_parser.add_argument("path")
+
+    summary_parser = subparsers.add_parser("summary")
+    summary_parser.add_argument("--month")
+
+    subparsers.add_parser("add")
+
+    delete_parser = subparsers.add_parser("delete")
+    delete_parser.add_argument("id", type=int)
+
+    export_parser = subparsers.add_parser("export")
+    export_parser.add_argument(
+        "--format",
+        choices=["csv"],
+        default="csv"
+    )
+    export_parser.add_argument(
+        "--output",
+        default="expenses_export.csv"
+    )
+
+    args = parser.parse_args()
 
     try:
-        tracker.expenses, tracker.skipped_rows = load_expenses()
+        if args.command == "import":
+            import_csv(args.path)
 
-    except (OSError, ValueError) as error:
-        print(f"Error loading expenses: {error}")
-        return
+        elif args.command == "summary":
+            show_summary(args.month)
 
-    print("\nWelcome to Personal Expense Tracker!")
-    print(f"Successfully loaded: {len(tracker.expenses)} expenses")
-    print(f"Skipped invalid rows: {tracker.skipped_rows}")
+        elif args.command == "add":
+            add_interactive()
 
-    while True:
+        elif args.command == "delete":
+            delete_expense(args.id)
 
-        display_menu()
+        elif args.command == "export":
+            export_csv(args.output)
 
-        choice = input("Enter your choice (1-8): ").strip()
+    except (FileNotFoundError, ValueError, OSError, csv.Error) as error:
+        print(f"Error: {error}")
 
-        if choice == "1":
-            print("\n--- ALL EXPENSES ---")
-            display_expense_table(tracker.expenses)
-
-            print(
-                f"\nOverall Total: "
-                f"Rs. {tracker.total_expenses():,.2f}"
-            )
-
-        elif choice == "2":
-            show_category_summary(tracker)
-
-        elif choice == "3":
-            print("\n--- BIGGEST EXPENSE ---")
-
-            biggest = tracker.biggest_expense()
-
-            if biggest is None:
-                print("No expense records available.")
-            else:
-                display_expense_table([biggest])
-
-        elif choice == "4":
-            print("\nThank you for using Personal Expense Tracker!")
-            print("Goodbye!")
-            break
-
-        elif choice == "5":
-            show_monthly_summary(tracker)
-
-        elif choice == "6":
-            add_new_expense(tracker)
-
-        elif choice == "7":
-            search_expenses(tracker)
-
-        elif choice == "8":
-            print("\n--- EXPORT JSON REPORT ---")
-
-            try:
-                export_report(tracker.category_summary())
-
-            except OSError as error:
-                print(f"Error exporting report: {error}")
-
-        else:
-            print("Invalid choice! Please enter a number from 1 to 8.")
+    except sqlite3.Error as error:
+        print(f"Database error: {error}")
 
 
 if __name__ == "__main__":
